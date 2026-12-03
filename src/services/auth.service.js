@@ -176,7 +176,10 @@ async function googleLogin({ idToken }, req) {
   if (!res.ok) throw new ApiError(401, "Invalid Google token");
   const payload = await res.json();
 
-  if (!payload.email_verified) throw new ApiError(401, "Google email not verified");
+  // Google's tokeninfo endpoint may return this as a boolean or the string
+  // "true". A non-empty string such as "false" must not pass the check.
+  const emailVerified = payload.email_verified === true || payload.email_verified === "true";
+  if (!emailVerified) throw new ApiError(401, "Google email not verified");
   if (!env.googleClientIds.includes(payload.aud)) throw new ApiError(401, "Google token audience mismatch");
 
   let user = await User.findOne({ email: payload.email });

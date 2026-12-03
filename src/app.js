@@ -33,7 +33,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || env.origins.includes(origin)) return callback(null, true);
+      if (!origin || env.isAllowedOrigin(origin)) return callback(null, true);
       callback(new ApiError(403, "Origin is not allowed by CORS"));
     },
     credentials: true,

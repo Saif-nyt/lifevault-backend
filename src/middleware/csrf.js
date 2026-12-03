@@ -25,7 +25,7 @@ function csrfProtection(req, res, next) {
     }
   })();
 
-  if (!env.origins.includes(candidate)) {
+  if (!env.isAllowedOrigin(candidate)) {
     return next(new ApiError(403, "Request origin is not allowed"));
   }
 
